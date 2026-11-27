@@ -537,6 +537,53 @@ html,body{font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif}
 [data-light=on] #game .fx-chase{animation:none}
 @media(prefers-reduced-motion:reduce){.ab-grid,.ab-stars,.fx-chase,.press,#introTitle,#introLogo{animation:none}}
 @media(max-width:640px){.menu-btns{width:min(330px,92vw)}.panel{padding:18px 16px}.back-btn{top:10px;left:10px}.screen{padding-top:60px}}
+/* ---------- Tutorial inicial de movimientos ---------- */
+#onb{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(3,8,16,.74);padding:10px}
+#onb.on{display:flex}
+.onb-panel{width:min(860px,96vw);max-height:96vh;overflow:auto;display:grid;grid-template-columns:min(290px,31vh) 1fr;gap:10px 22px;align-items:center;padding:16px 20px;
+  background:var(--ui-panel);box-shadow:0 0 0 3px var(--ink),0 0 0 7px var(--ui-accent),12px 12px 0 7px rgba(0,0,0,.4)}
+.onb-head{grid-column:1/3;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+#onbStepNo{font-family:var(--pix);font-size:.52rem;color:var(--ui-muted)}
+#onbTitle{font-size:clamp(.78rem,2vw,1.05rem);line-height:1.5;color:var(--ui-accent);text-shadow:3px 3px 0 var(--ink)}
+#onbArt svg{display:block;width:100%;height:auto;overflow:visible}
+#onbArt .ob-fade{transition:opacity .45s}
+#onbArt .ob-glow{filter:brightness(1.5) drop-shadow(0 0 7px #fff)}
+.onb-body{display:flex;flex-direction:column;gap:12px;font-size:1.05rem;line-height:1.5}
+#onbText{color:var(--ui-text)}
+#onbPhases{padding-left:1.5em;display:flex;flex-direction:column;gap:6px;color:var(--ui-muted)}
+#onbPhases li{transition:color .3s}
+#onbPhases li.on{color:#fff;font-weight:bold}
+#onbPhases li.on::marker{color:var(--ui-accent)}
+#onbPhases li.done{color:var(--ui-text)}
+.onb-reqs{padding:10px 12px;background:rgba(0,0,0,.28);box-shadow:0 0 0 2px var(--ui-border)}
+.onb-reqs b{display:block;font-family:var(--pix);font-weight:normal;font-size:.52rem;line-height:1.6;color:var(--ui-accent);margin-bottom:6px}
+#onbReqs{list-style:none;display:flex;flex-direction:column;gap:4px;font-size:.92rem}
+#onbReqs li::before{content:'▸ ';color:#4ade80}
+#onbTask{display:none;font-size:1.12rem;color:#fff;padding:10px 12px;background:color-mix(in srgb,var(--ui-accent) 18%,transparent);box-shadow:0 0 0 2px var(--ui-accent)}
+#onbFeedback{display:none;min-height:1.5em;font-size:1rem;color:#fde68a}
+#onbFeedback.ok{color:#4ade80;font-weight:bold}
+.onb-btns{grid-column:1/3;display:flex;flex-wrap:wrap;gap:14px;justify-content:center;padding:6px 0}
+.onb-btns .menu-btn{padding:10px 12px;font-size:.55rem}
+.onb-btns .big-btn{padding:12px 20px;font-size:.75rem}
+#onbGo{display:none}
+/* Practica: el panel se acomoda a la derecha y se ve el soroban real */
+#onb.try{background:none;pointer-events:none;align-items:flex-start;justify-content:flex-end;padding:0}
+#onb.try .onb-panel{pointer-events:auto;width:min(340px,32vw);min-width:240px;margin:64px 14px 0 0;max-height:calc(100vh - 80px);grid-template-columns:1fr;padding:14px 16px}
+#onb.try #onbArt,#onb.try #onbText,#onb.try #onbPhases,#onb.try #onbTry{display:none}
+#onb.try #onbTask,#onb.try #onbFeedback{display:block}
+#onb.try .onb-head,#onb.try .onb-btns{grid-column:1}
+#onb.try .onb-btns{gap:12px}
+#onb.try .onb-btns .menu-btn{padding:10px 12px;font-size:.55rem}
+#onb.try .onb-reqs li{font-size:.85rem}
+/* Final */
+#onb.end #onbArt,#onb.end #onbPhases,#onb.end .onb-reqs,#onb.end #onbTask,#onb.end #onbReplay,#onb.end #onbTry,#onb.end #onbSkipStep,#onb.end #onbExit{display:none}
+#onb.end #onbGo{display:inline-block}
+#onb.end .onb-panel{grid-template-columns:1fr;text-align:center;width:min(560px,94vw)}
+#onb.end .onb-head,#onb.end .onb-btns{grid-column:1}
+#game.onb #methodBtns,#game.onb #digitBtns,#game.onb #side{display:none}
+[data-layout=portrait] #onb.try{align-items:flex-end;justify-content:center}
+[data-layout=portrait] #onb.try .onb-panel{width:auto;min-width:0;margin:0 8px 8px;max-height:40vh}
+@media(max-width:640px){.onb-panel{grid-template-columns:1fr;padding:14px}.onb-head,.onb-btns{grid-column:1}#onbArt{max-width:220px;justify-self:center}}
 </style>
 </head>
 <body class="skin-navidad">
@@ -598,6 +645,7 @@ html,body{font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif}
     <button id="freeBtn" class="mode-card"><i>🧮</i><b>Ábaco libre</b><span>Mueve las cuentas como quieras y mira el valor. Sin consignas.</span></button>
     <button id="drillBtn" class="mode-card"><i>🎯</i><b>Ejercicios</b><span>Ciclos con el método, las fórmulas y las cifras que elijas arriba. No cambia tu carrera; vale la mitad de puntos.</span></button>
     <button id="retoBtn" class="mode-card"><i>📝</i><b>Reto de la profe</b><span>Operaciones escritas por la profe o recibidas por enlace en el chat de Zoom.</span></button>
+    <button id="tutorialBtn" class="mode-card"><i>🎓</i><b>Tutorial</b><span>Repite el tutorial de movimientos: cómo sumar, restar, la pinza y borrar.</span></button>
   </div>
 </div>
 
@@ -788,6 +836,7 @@ html,body{font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif}
   <div id="holdBar"><div id="holdFill"></div></div>
 
   <div id="guide">
+    <div class="guide-item">El dedo de la <b>izquierda</b> elige la columna</div>
     <div class="guide-item"><b>Pulgar</b> sube y suma</div>
     <div class="guide-item"><b>Índice</b> baja y resta</div>
     <div class="guide-item">Detén el dedo y empuja <b>desde la punta</b></div>
@@ -831,6 +880,28 @@ html,body{font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif}
   </div>
 
   <div id="noHandMsg">Muestra tu mano a la cámara</div>
+</div>
+
+<!-- Tutorial inicial de movimientos (sin avance previo o desde Practica libre) -->
+<div id="onb">
+  <div class="onb-panel">
+    <div class="onb-head"><span id="onbStepNo"></span><h3 id="onbTitle"></h3></div>
+    <div id="onbArt"></div>
+    <div class="onb-body">
+      <p id="onbText"></p>
+      <ol id="onbPhases"></ol>
+      <div class="onb-reqs"><b>Para que el juego lo registre</b><ul id="onbReqs"></ul></div>
+      <p id="onbTask"></p>
+      <p id="onbFeedback"></p>
+    </div>
+    <div class="onb-btns">
+      <button id="onbReplay" class="menu-btn">↺ Ver la animación</button>
+      <button id="onbTry" class="big-btn">▶ ¡A probar!</button>
+      <button id="onbSkipStep" class="menu-btn">Saltar paso</button>
+      <button id="onbExit" class="menu-btn">Salir del tutorial</button>
+      <button id="onbGo" class="big-btn">▶ Empezar carrera</button>
+    </div>
+  </div>
 </div>
 
 <!-- Tutorial de cada formula nueva -->
@@ -911,8 +982,8 @@ const STORE_KEY='sorobanAR.users.v1';
 const MUSIC_INTRO=.6,MUSIC_LOW=.1;
 const INTRO_STEP=950;
 
-const TUNE_KEY='sorobanAR.tune.v4';
-const TUNE_DEFAULTS={hold:160,travel:30,tolerance:16,margin:8,straight:.45,dominance:1.5,speed:60};
+const TUNE_KEY='sorobanAR.tune.v5';
+const TUNE_DEFAULTS={hold:230,travel:30,tolerance:16,margin:8,straight:.35,dominance:1.5,speed:60};
 const TUNE_FIELDS=[
   ['hold','Espera (ms)',150,900,10,'Cuánto tiempo debes dejar el dedo quieto sobre la cuenta antes de empujarla. Con menos responde más rápido, pero es más fácil moverla sin querer.'],
   ['travel','Recorrido (px)',10,60,1,'Cuánto debes mover el dedo para que la cuenta se mueva. Con más necesitas empujes más largos y hay menos movimientos accidentales.'],
@@ -1106,10 +1177,12 @@ function onHandResults(results){
     if(landmarkHistory.length>5)landmarkHistory.shift();
     filterHand(lm,now);
     drawHand();
-    if(TUT.open){renderDiag();return}
+    // Durante la animacion de un tutorial los gestos se ignoran.
+    if(TUT.open||onbPaused()){renderDiag();return}
     if(handleFist(lm,now)){renderDiag();return}
     processInteraction();
     renderDiag();
+    if(ONB.on)onbFrame(true);
     return;
   }
   // MediaPipe pierde la mano algunos cuadros sueltos: eso no debe cancelar el gesto en curso.
@@ -1124,6 +1197,7 @@ function onHandResults(results){
   setMascot(now-lastHandAt>SLEEP_AFTER?'sleep':'awake');
   showIdle('Esperando mano...');
   renderDiag();
+  if(ONB.on)onbFrame(false);
 }
 
 function drawHand(){
@@ -1200,15 +1274,14 @@ function fingerCol(pos){return pos.y<sorobanTop||pos.y>sorobanBottom?-1:getColFr
 // Un dedo empuja cuando ya confirmo su gesto y salio de la zona de reposo hacia el lado en que mueve su cuenta.
 function isPushing(s,pos,bs,now){return isConfirmed(s,now)&&(pos[s.finger].y-s.pos.y)*s.dir>TUNE.tolerance*bs.y}
 
-// Columna de trabajo entre los gestos de los dedos (cada uno en la columna de su cuenta).
-// Manda el dedo que empuja; si empujan los dos, el de mas a la izquierda. Un dedo que no esta sobre una
-// cuenta movible no elige columna, asi no bloquea al otro. Con un gesto en cada columna y ninguno
-// empujando todavia devuelve null: cualquiera de los dos puede empezar.
-function pickLeadCol(on,pos,bs,now){
-  const pushing=on.filter(s=>isPushing(s,pos,bs,now));
-  const cs=(pushing.length?pushing:on).map(s=>s.col);
-  if(!pushing.length&&cs.length===2&&cs[0]!==cs[1])return null;
-  return Math.min(...cs);
+// Columna de trabajo: SIEMPRE la del dedo mas a la izquierda que esta sobre el tablero (regla de la profesora,
+// 2026-11-27). El otro dedo solo cuenta si esta en esa misma columna; en otra columna no hace nada, aunque
+// este sobre una cuenta o empujando. Un dedo con su gesto ya confirmado sigue contando por su columna aunque
+// salga del tablero por arriba o por abajo al empujar. Sin dedos sobre el tablero devuelve -1.
+function pickLeadCol(pos,now){
+  const colOf=f=>isConfirmed(slots[f],now)?getColFromScreenX(pos[f].x):fingerCol(pos[f]);
+  const on=[colOf('thumb'),colOf('index')].filter(c=>c>=0);
+  return on.length?Math.min(...on):-1;
 }
 
 // El trayecto solo cuenta al salir de la zona de reposo, para que el temblor no parezca zigzag.
@@ -1220,16 +1293,16 @@ function trackPath(s,pos,bs,now){
 }
 
 // Mientras el dedo se desplaza la espera se reinicia; el gesto queda anclado donde se detuvo.
-// Ya confirmado sobrevive si el dedo sale del tablero por arriba o por abajo, pero no si cambia de columna.
-function updateSlot(finger,pos,bs,now){
+// Solo hay gesto en la columna de trabajo (lead). Ya confirmado sobrevive si el dedo sale del tablero por
+// arriba o por abajo, pero no si cambia de columna ni si otro dedo pasa a estar mas a la izquierda.
+function updateSlot(finger,pos,lead,bs,now){
   const s=slots[finger];
   if(isConfirmed(s,now)){
-    if(getColFromScreenX(pos.x)===s.col)trackPath(s,pos,bs,now);
+    if(s.col===lead&&getColFromScreenX(pos.x)===s.col)trackPath(s,pos,bs,now);
     else slots[finger]=null;
     return;
   }
-  const col=fingerCol(pos);
-  const t=col>=0?findPushableBead(finger,pos,col,bs):null;
+  const t=fingerCol(pos)===lead?findPushableBead(finger,pos,lead,bs):null;
   if(!t){slots[finger]=null;return}
   const still=s&&s.type===t.type&&s.idx===t.idx&&Math.hypot(pos.x-s.pos.x,pos.y-s.pos.y)<=TUNE.tolerance*bs.y;
   if(still)return;
@@ -1299,6 +1372,7 @@ function applyPush(fire,now){
   diagDecision='Aplicado: '+text;
   cheerMascot();
   checkExercise();
+  if(ONB.on)onbAction('push',fire);
 }
 
 function setTouchedBeads(els){
@@ -1352,13 +1426,12 @@ function beadsToMove(s){
   return s.dir<0?k.earth.slice(earth,s.idx+1):k.earth.slice(s.idx,earth);
 }
 
-// lead null: hay un gesto en cada columna y ninguno empuja; se resaltan las dos cuentas sin marcar columna.
 function showGesture(active,lead,bs,now){
   const longest=active.reduce((a,b)=>a.start<=b.start?a:b);
   const ready=isConfirmed(longest,now);
   setActiveCol(lead);
   showHold(Math.min(1,(now-longest.start)/TUNE.hold));
-  if(lead===null)hideColIndicator();else showColIndicator(lead,ready,bs);
+  showColIndicator(lead,ready,bs);
   setTouchedBeads(active.flatMap(beadsToMove));
   if(ready)setGestureLabel('hold',active.map(moveText).join(' · '));
   else setGestureLabel('hold',active.map(actionText).join(' · ')+' — mantén');
@@ -1401,6 +1474,7 @@ function clearCols(from,to,now){
   refreshValue();
   if(cleared)cheerMascot();
   checkExercise();
+  if(cleared&&ONB.on)onbAction('sweep',null);
 }
 
 function processInteraction(){
@@ -1410,30 +1484,26 @@ function processInteraction(){
 
   if(handleSweep(pos.thumb,pos.index,bs,now))return;
 
+  // La columna la marca el dedo mas a la izquierda; el otro solo participa si esta en la misma columna.
+  const lead=pickLeadCol(pos,now);
+  if(lead<0){closeAttempt();offTipSince=0;resetSlots();setMascot('awake');showIdle('Esperando...');return}
   // Primero el indice: pushDir() solo deja bajar al pulgar si el indice esta en la cuenta superior de su columna.
-  updateSlot('index',pos.index,bs,now);
-  updateSlot('thumb',pos.thumb,bs,now);
-  const on=[slots.thumb,slots.index].filter(Boolean);
-  if(!on.length){
-    const over=[fingerCol(pos.thumb),fingerCol(pos.index)].filter(c=>c>=0);
-    if(!over.length){closeAttempt();offTipSince=0;resetSlots();setMascot('awake');showIdle('Esperando...');return}
+  updateSlot('index',pos.index,lead,bs,now);
+  updateSlot('thumb',pos.thumb,lead,bs,now);
+  const active=[slots.thumb,slots.index].filter(Boolean);
+  if(!active.length){
     closeAttempt();
     if(!offTipSince)offTipSince=now;
     if(now-offTipSince>=OFF_TIP_HINT){offTipSince=0;hintMascot('Empuja desde la punta')}
     setMascot('awake');
-    // Con un dedo en cada columna aun no se sabe cual va a empujar: no se marca ninguna.
-    const col=over.length===1||over[0]===over[1]?over[0]:null;
-    setActiveCol(col);setTouchedBeads([]);
+    setActiveCol(lead);setTouchedBeads([]);
     holdBar.style.display='none';
-    if(col===null)hideColIndicator();else showColIndicator(col,false,bs);
+    showColIndicator(lead,false,bs);
     setGestureLabel('idle','Busca la punta de la cuenta');
     return;
   }
 
   offTipSince=0;
-  const lead=pickLeadCol(on,pos,bs,now);
-  if(lead===null){setMascot('focus');showGesture(on,null,bs,now);return}
-  const active=on.filter(s=>s.col===lead);
   const{fire,reason}=decidePush(active,pos,bs,now);
   if(fire.length){applyPush(fire,now);resetSlots();showIdle('Esperando...');return}
   if(reason){diagDecision='Rechazado: '+reason;pendingReason=reason}
@@ -1446,10 +1516,10 @@ function describeFinger(finger,pos,lead,now){
   if(s){
     const m=pushMetrics(s,pos,getBoardScale(),now);
     return(s.type==='heaven'?'cuenta superior':'cuenta inferior '+(s.idx+1))+', col '+(COLS-s.col)+
-      (lead!==null&&s.col!==lead?' (manda el otro dedo)':'')+
       '\n  espera '+Math.min(TUNE.hold,now-s.start)+'/'+TUNE.hold+' ms, avance '+Math.round(m.net)+' px, rectitud '+m.straight.toFixed(2)+', velocidad '+Math.round(m.speed)+' px/s';
   }
-  return col<0?'fuera del tablero':'fuera de la punta';
+  if(col<0)return'fuera del tablero';
+  return col===lead?'fuera de la punta':'sin efecto: manda el dedo de la izquierda';
 }
 
 function renderDiag(){
@@ -1761,7 +1831,7 @@ function startTicker(tick){
 
 // Modos: career (carrera con progreso guardado), practice (ejercicios a eleccion), free (abaco libre),
 // reto (reto de la profe) y comp (competencia). true equivale a reto y false a carrera.
-const GAME_MODES=['career','practice','free','reto','comp'];
+const GAME_MODES=['career','practice','free','reto','comp','tutorial'];
 let gameMode='career';
 async function enterGame(mode){
   if(mode===true)mode='reto';
@@ -1782,6 +1852,9 @@ async function enterGame(mode){
   else if(mode==='comp')startCompAR();
   else if(mode==='free')startFree();
   else if(mode==='practice')startPractice();
+  else if(mode==='tutorial')startOnboarding('practice');
+  // Sin avance previo, la carrera empieza con el tutorial de movimientos.
+  else if(needsOnboarding())startOnboarding('career');
   else startCareer();
   setGestureLabel('hold','Activando cámara...');
   if(!await startCameraStream())return;
@@ -1796,6 +1869,7 @@ function leaveGame(){
   EX.on=false;clearTimeout(exTimer);
   stopReto();
   compStop();compClosePeer();
+  onbStop();
   closeTutorial();closeFormulaPop(false);toggleSkinPop(false);
   document.getElementById('error').style.display='none';
   document.getElementById('side').classList.remove('on');
@@ -1904,11 +1978,12 @@ function keyParts(key){const m=/^(BFSF|SF|BF)([+-])(\d)$/.exec(key);return{kind:
 function keyFormula(key){const p=keyParts(key);return formulaOf(p.kind,p.op,p.k)}
 function keyLabel(key){const p=keyParts(key);return(p.op==='+'?'+':MINUS)+p.k}
 
-// Todas las formulas en el orden de los ciclos: SF+, SF−, BF+, BF−, Mixed+, Mixed−.
+// Todas las formulas en el orden de los ciclos (pedido de la profesora, 2026-11-27): SF+ y SF− de 4 a 1,
+// BF+ y BF− de 9 a 1, y Mixed+ y Mixed− de 9 a 6.
 const ALL_KEYS=(()=>{
   const out=[];
   for(const[kind,op]of[['SF','+'],['SF','-'],['BF','+'],['BF','-'],['BFSF','+'],['BFSF','-']]){
-    const ks=kind==='SF'?[1,2,3,4]:kind==='BF'?[1,2,3,4,5,6,7,8,9]:[6,7,8,9];
+    const ks=kind==='SF'?[4,3,2,1]:kind==='BF'?[9,8,7,6,5,4,3,2,1]:[9,8,7,6];
     for(const k of ks)out.push(kind+op+k);
   }
   return out;
@@ -2474,7 +2549,7 @@ function applySelection(){
   SEL.keys=ALL_KEYS.filter(k=>SEL.keys.includes(k));
   if(user){user.sel={keys:SEL.keys.slice(),digits:SEL.digits};saveStore()}
   refreshOptionButtons();
-  if(!gameOn||RETO.on||gameMode==='comp')return;
+  if(!gameOn||RETO.on||ONB.on||gameMode==='comp')return;
   clearTimeout(exTimer);
   setColumns(SEL.digits+1);
   if(gameMode==='free')startFree();
@@ -3106,6 +3181,7 @@ function sanitizeUser(u){
   u.sel={keys:ALL_KEYS.filter(k=>(sel.keys||[]).includes(k)),digits:Math.min(MAX_DIGITS,Math.max(1,Math.floor(sel.digits)||1))};
   if(!u.sel.keys.length)u.sel.keys=methodKeys('SF');
   u.stats=Object.assign({done:0,clean:0,cycles:0},u.stats);
+  u.onboarded=u.onboarded===true;
   u.career=u.career&&typeof u.career==='object'&&!Array.isArray(u.career)?u.career:{};
   for(const s in u.career){const p=u.career[s];if(!p||typeof p!=='object'||!Array.isArray(p.list))delete u.career[s]}
   u.hist=u.hist&&typeof u.hist==='object'&&!Array.isArray(u.hist)?u.hist:{};
@@ -3471,6 +3547,15 @@ function onKey(e){
   if(currentScreen==='intro'&&(key==='enter'||key===' ')){onStart();return}
   if(currentScreen!=='game')return;
   if(TUT.open){if(key==='escape'||key==='enter')closeTutorial();return}
+  // Tutorial inicial: Enter prueba, R repite la animacion, N salta el paso, Esc vuelve al menu.
+  if(ONB.on){
+    if(key==='escape')leaveGame();
+    else if(key==='enter'&&ONB.phase==='demo')onbTryIt();
+    else if(key==='r'&&ONB.phase!=='end')onbShowDemo();
+    else if(key==='n'&&ONB.phase!=='end')onbNext();
+    else if(key==='d')toggleDiag();
+    return;
+  }
   if(key==='escape'){if(document.getElementById('skinPop').classList.contains('on'))toggleSkinPop(false);else if(popMethod)closeFormulaPop(true);else leaveGame()}
   else if(key==='d')toggleDiag();
   else if(key==='m')mascot.style.display=mascot.style.display==='none'?'':'none';
@@ -4118,6 +4203,397 @@ function onDeleteMe(){
   deleteUser(user.id);
   showUsers();
 }
+// ---------- Tutorial inicial de movimientos ----------
+// Sin avance previo, la carrera empieza con este tutorial (tambien se puede repetir desde Practica libre).
+// Cada paso tiene dos fases, sin voz:
+//  - demo: una animacion lenta muestra con dedos (P pulgar, I indice) como se mueve la cuenta y lo que el juego
+//    exige para registrarlo (zona de la punta, quedarse quieto, empujar recto y lo bastante largo). Los gestos
+//    reales se ignoran mientras se ve.
+//  - try: el estudiante lo hace en su soroban y el juego verifica que lo logro (con el dedo y el movimiento
+//    pedidos) antes de pasar al siguiente. Si se equivoca, el soroban vuelve a su valor inicial.
+const ONB={on:false,i:0,phase:'demo',run:0,timers:[],from:'career',since:0,lastDecision:'',resetTimer:0,digits:[0,0]};
+const ONB_RING=2*Math.PI*20;
+const ONB_OK_MS=1700,ONB_HAND_MS=1000,ONB_COL_MS=700,ONB_RESET_MS=1300;
+
+const onbSecs=()=>(TUNE.hold/1000).toFixed(2).replace(/0$/,'').replace('.',',');
+function onbPushReqs(where,dirWord){
+  return['Dedo en la '+where+' de la cuenta (la zona verde)',
+    'Quieto unos '+onbSecs()+' s, hasta que la cuenta brille',
+    'Empuja hacia '+dirWord+' al menos '+TUNE.travel+' px, en línea recta',
+    'Con decisión: al menos '+TUNE.speed+' px por segundo',
+    'La columna la marca el dedo que está más a la izquierda sobre el ábaco'];
+}
+
+// Pasos: start es el valor inicial del soroban de 2 columnas; check es lo que se verifica.
+function onbSteps(){
+  return[
+    {title:'Muestra tu mano',start:0,check:'hand',demo:'hand',
+      text:'El juego sigue dos dedos: el pulgar (P, rojo) y el índice (I, azul).',
+      phases:['Pon una mano frente a la cámara','Que se vean el pulgar y el índice','Verás los dos puntos sobre tus dedos'],
+      reqs:['Buena luz y la mano a unos 40–60 cm de la cámara','Una sola mano, con la palma hacia la cámara'],
+      task:'Muestra tu mano a la cámara y déjala quieta un momento.'},
+    {title:'El dedo de la izquierda elige la columna',start:0,check:'units',demo:'column',
+      text:'La columna en la que trabajas la marca el dedo que está más a la izquierda sobre el ábaco.',
+      phases:['Con un dedo en cada columna, manda el de la izquierda','Si ese dedo sale del ábaco, manda el otro','Con los dos en la misma columna, cuentan los dos'],
+      reqs:['El marco amarillo muestra la columna elegida','Un dedo en otra columna a la derecha no mueve nada'],
+      task:'Pon un dedo sobre las UNIDADES (la columna de la derecha), con el otro fuera del ábaco o en esa misma columna.'},
+    {title:'Sumar con el pulgar',start:0,check:'thumbUp',demo:{finger:'T',type:'e',idx:0,dir:-1},
+      text:'El pulgar solo sube cuentas inferiores: sirve para sumar.',
+      phases:['Lleva el pulgar a la mitad de ABAJO de la cuenta','Quédate quieto hasta que la cuenta brille','Empuja hacia ARRIBA, recto y decidido'],
+      reqs:onbPushReqs('mitad de abajo','arriba'),
+      task:'Sube 1 cuenta inferior con el pulgar.'},
+    {title:'Restar con el índice',start:3,check:'indexDown',demo:{finger:'I',type:'e',idx:2,dir:1},
+      text:'El índice baja cuentas inferiores: sirve para restar.',
+      phases:['Lleva el índice a la mitad de ARRIBA de la cuenta','Quédate quieto hasta que la cuenta brille','Empuja hacia ABAJO, recto y decidido'],
+      reqs:onbPushReqs('mitad de arriba','abajo'),
+      task:'Baja 1 cuenta inferior con el índice.'},
+    {title:'Cuenta superior: bajarla (+5)',start:0,check:'heavenDown',demo:{finger:'I',type:'h',idx:0,dir:1},
+      text:'La cuenta superior vale 5 y siempre se mueve con el índice. Bajarla hasta la barra suma 5.',
+      phases:['Índice en la mitad de ARRIBA de la cuenta superior','Quieto hasta que brille','Empuja hacia ABAJO, hacia la barra'],
+      reqs:onbPushReqs('mitad de arriba','abajo'),
+      task:'Baja la cuenta superior con el índice.'},
+    {title:'Cuenta superior: subirla (−5)',start:5,check:'heavenUp',demo:{finger:'I',type:'h',idx:0,dir:-1},
+      text:'Para restar 5, el índice sube la cuenta superior desde abajo.',
+      phases:['Índice en la mitad de ABAJO de la cuenta superior','Quieto hasta que brille','Empuja hacia ARRIBA, alejándola de la barra'],
+      reqs:onbPushReqs('mitad de abajo','arriba'),
+      task:'Sube la cuenta superior con el índice.'},
+    {title:'Pinza: los dos dedos a la vez (+6)',start:0,check:'pinch',demo:'pinch',
+      text:'En una misma columna puedes mover las dos clases de cuentas a la vez: el pulgar sube una inferior y el índice baja la superior.',
+      phases:['Pulgar bajo una cuenta inferior e índice sobre la superior, en la misma columna','Los dos quietos hasta que brillen','Cierra la pinza: los dos hacia la barra a la vez'],
+      reqs:['Los dos dedos en la misma columna','Quietos unos '+onbSecs()+' s, hasta que brillen','Los dos se mueven a la vez, al menos '+TUNE.travel+' px cada uno'],
+      task:'Haz la pinza: sube 1 cuenta inferior y baja la superior a la vez.'},
+    {title:'Borrar: dedos juntos por la barra',start:23,check:'sweep',demo:'sweep',
+      text:'Para dejar el ábaco en 0, junta el pulgar y el índice sobre la barra y deslízalos de lado.',
+      phases:['Junta los dos dedos sobre la barra','Quietos un momento','Desliza hacia el lado: cada columna que cruzas queda en 0'],
+      reqs:['Los dos dedos juntos (a menos de una columna)','Sobre la barra horizontal','Avanza al menos media columna'],
+      task:'Deja el ábaco en 0 deslizando los dedos juntos por la barra.'}
+  ];
+}
+
+function needsOnboarding(){
+  return!!user&&!user.onboarded&&!Object.keys(user.career||{}).length&&!(user.stats&&user.stats.done);
+}
+function onbPaused(){return ONB.on&&ONB.phase!=='try'}
+function onbEl(id){return document.getElementById(id)}
+function onbStep(){return onbSteps()[ONB.i]}
+
+function startOnboarding(from){
+  ONB.on=true;ONB.from=from||'career';ONB.i=0;
+  EX.on=false;EX.cur=null;
+  document.getElementById('side').classList.remove('on');
+  document.getElementById('game').classList.add('onb');
+  setColumns(2);scaleSoroban();
+  onbEl('onb').classList.add('on');
+  onbShowDemo();
+}
+
+function onbStop(){
+  if(!ONB.on)return;
+  ONB.on=false;ONB.run++;
+  ONB.timers.forEach(clearTimeout);ONB.timers=[];
+  clearTimeout(ONB.resetTimer);
+  const o=onbEl('onb');o.classList.remove('on');o.classList.remove('try');o.classList.remove('end');
+  document.getElementById('game').classList.remove('onb');
+}
+
+function onbFill(st){
+  const steps=onbSteps().length;
+  onbEl('onbStepNo').textContent='Tutorial · paso '+(ONB.i+1)+' de '+steps;
+  onbEl('onbTitle').textContent=st.title;
+  onbEl('onbText').textContent=st.text;
+  onbEl('onbTask').textContent=st.task;
+  onbEl('onbFeedback').textContent='';onbEl('onbFeedback').className='';
+  const ph=onbEl('onbPhases'),rq=onbEl('onbReqs');
+  ph.textContent='';rq.textContent='';
+  st.phases.forEach(t=>{const li=document.createElement('li');li.textContent=t;ph.appendChild(li)});
+  st.reqs.forEach(t=>{const li=document.createElement('li');li.textContent=t;rq.appendChild(li)});
+}
+
+function onbPhase(n){
+  const li=onbEl('onbPhases').children;
+  for(let i=0;i<li.length;i++)li[i].className=i===n?'on':i<n?'done':'';
+}
+
+// ---- Fase demo ----
+function onbShowDemo(){
+  const st=onbStep();
+  ONB.phase='demo';
+  clearTimeout(ONB.resetTimer);
+  const o=onbEl('onb');o.classList.remove('try');o.classList.remove('end');
+  resetSlots();showIdle('Mira la animación');
+  onbFill(st);
+  onbBuildArt();
+  onbDemo();
+}
+
+function onbBuildArt(){
+  const sk=currentSkin(),m=sk.mini,w=2*COL_W+FRAME_PAD*2,h=INNER_H+FRAME_PAD*2;
+  let s='<svg viewBox="-70 -110 '+(w+140)+' '+(h+220)+'" xmlns="http://www.w3.org/2000/svg">';
+  s+='<rect x="0" y="0" width="'+w+'" height="'+h+'" rx="4" fill="'+m.frame+'" stroke="'+m.edge+'" stroke-width="5"/>';
+  s+='<rect x="'+FRAME_PAD+'" y="'+FRAME_PAD+'" width="'+2*COL_W+'" height="'+INNER_H+'" rx="2" fill="'+m.board+'"/>';
+  for(let c=0;c<2;c++)s+='<rect x="'+(FRAME_PAD+c*COL_W+COL_W/2-3)+'" y="'+FRAME_PAD+'" width="6" height="'+INNER_H+'" fill="'+m.rod+'"/>';
+  s+='<rect x="'+FRAME_PAD+'" y="'+(FRAME_PAD+HEAVEN_H)+'" width="'+2*COL_W+'" height="'+BEAM_H+'" fill="'+m.beam+'"/>';
+  s+='<rect id="obCol" class="ob-fade" x="'+FRAME_PAD+'" y="'+FRAME_PAD+'" width="'+COL_W+'" height="'+INNER_H+'" fill="rgba(255,225,80,.16)" stroke="#ffe150" stroke-width="5" style="opacity:0"/>';
+  for(let c=0;c<2;c++){
+    s+='<g class="ob-b" id="ob'+c+'h">'+beadShapeSVG(sk.shape,sk.heaven)+'</g>';
+    for(let i=0;i<4;i++)s+='<g class="ob-b" id="ob'+c+'e'+i+'">'+beadShapeSVG(sk.shape,sk.earth[(1-c)%sk.earth.length])+'</g>';
+    s+='<text x="'+(FRAME_PAD+c*COL_W+COL_W/2)+'" y="'+(h+30)+'" text-anchor="middle" font-size="20" font-family="Press Start 2P,monospace" fill="#fff">'+(c?'U':'D')+'</text>';
+  }
+  s+='<g id="obArrow" class="ob-fade" style="opacity:0"><path id="obArrowLine" d="" stroke="#fff" stroke-width="5" stroke-dasharray="9 6" fill="none"/><path id="obArrowHead" d="" fill="#fff"/></g>';
+  // Dedos: la punta es el punto que mira el juego; el cuerpo del pulgar viene de abajo y el del indice de arriba.
+  for(const[f,color,l,body]of[['T','#ff5050','P',6],['I','#50b4ff','I',-96]]){
+    s+='<g class="ob-f" id="ob'+f+'" style="opacity:0">';
+    s+='<rect x="-15" y="'+body+'" width="30" height="90" rx="15" fill="#f2c39b" stroke="rgba(0,0,0,.35)" stroke-width="2"/>';
+    s+='<circle id="obR'+f+'" r="20" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="'+ONB_RING.toFixed(1)+'" stroke-dashoffset="'+ONB_RING.toFixed(1)+'" transform="rotate(-90)" style="opacity:0"/>';
+    s+='<circle r="13" fill="'+color+'" stroke="#fff" stroke-width="3"/><text y="5" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">'+l+'</text></g>';
+  }
+  // La zona de la punta va encima del dedo para que siempre se vea.
+  s+='<rect id="obZone" class="ob-fade" x="0" y="0" width="0" height="0" fill="rgba(34,197,94,.28)" stroke="#4ade80" stroke-width="3" stroke-dasharray="6 4" style="opacity:0"/>';
+  onbEl('onbArt').innerHTML=s+'</svg>';
+}
+
+const obColX=c=>FRAME_PAD+c*COL_W+COL_W/2;
+const obBeadEl=(c,t,i)=>onbEl('ob'+c+(t==='h'?'h':'e'+i));
+function obDigits(n){return[Math.floor(n/10)%10,n%10]}
+
+function obRender(ms){
+  for(let c=0;c<2;c++){
+    const d=ONB.digits[c],x=FRAME_PAD+c*COL_W+BEAD_LEFT;
+    const set=(el,y)=>{if(!el)return;el.style.transition='transform '+(ms||0)+'ms ease-in-out';el.style.transform='translate('+x+'px,'+y+'px)'};
+    set(obBeadEl(c,'h'),tutBeadY('h',0,d));
+    for(let i=0;i<4;i++)set(obBeadEl(c,'e',i),tutBeadY('e',i,d));
+  }
+}
+function obFinger(f,x,y,ms,show){
+  const el=onbEl('ob'+f);
+  if(!el)return;
+  el.style.transition='transform '+(ms||0)+'ms ease-in-out,opacity .5s';
+  el.style.transform='translate('+x+'px,'+y+'px)';
+  el.style.opacity=show?'1':'0';
+}
+function obRing(f,ms){
+  const r=onbEl('obR'+f);
+  if(!r)return;
+  r.style.transition='none';r.style.strokeDashoffset=ONB_RING;r.style.opacity=ms?'1':'0';
+  if(!ms)return;
+  if(r.getBoundingClientRect)r.getBoundingClientRect();
+  r.style.transition='stroke-dashoffset '+ms+'ms linear';r.style.strokeDashoffset=0;
+}
+function obShow(id,on){const el=onbEl(id);if(el)el.style.opacity=on?'1':'0'}
+function obAttr(id,attrs){const el=onbEl(id);if(el&&el.setAttribute)for(const k in attrs)el.setAttribute(k,attrs[k])}
+function obCol(c){if(c===null){obShow('obCol',false);return}obAttr('obCol',{x:FRAME_PAD+c*COL_W});obShow('obCol',true)}
+function obGlow(els,on){els.forEach(el=>{if(el)el.classList[on?'add':'remove']('ob-glow')})}
+function obArrow(x,y0,y1){
+  const d=Math.sign(y1-y0);
+  obAttr('obArrowLine',{d:'M'+(x+46)+' '+y0+'V'+(y1-d*10)});
+  obAttr('obArrowHead',{d:'M'+(x+36)+' '+(y1-d*14)+'L'+(x+56)+' '+(y1-d*14)+'L'+(x+46)+' '+y1+'Z'});
+  obShow('obArrow',true);
+}
+
+// Ejecuta una secuencia [[espera,fn],...] mientras siga la demo; al terminar la repite.
+function onbRun(seq){
+  const run=++ONB.run;
+  ONB.timers.forEach(clearTimeout);ONB.timers=[];
+  let t=0;
+  for(const[wait,fn]of seq){t+=wait;ONB.timers.push(setTimeout(()=>{if(run===ONB.run&&ONB.on&&ONB.phase==='demo')fn()},t))}
+  ONB.timers.push(setTimeout(()=>{if(run===ONB.run&&ONB.on&&ONB.phase==='demo')onbDemo()},t+1000));
+}
+
+function onbDemo(){
+  const st=onbStep(),demo=st.demo;
+  ONB.digits=obDigits(st.start);
+  obRender(0);obCol(null);obShow('obZone',false);obShow('obArrow',false);
+  obFinger('T',0,0,0,false);obFinger('I',0,0,0,false);obRing('T',0);obRing('I',0);
+  onbPhase(-1);
+  if(demo==='hand')onbRun(onbHandSeq());
+  else if(demo==='column')onbRun(onbColumnSeq());
+  else if(demo==='pinch')onbRun(onbPinchSeq());
+  else if(demo==='sweep')onbRun(onbSweepSeq());
+  else onbRun(onbPushSeq(demo));
+}
+
+// Empujar una cuenta: acercarse a la zona de la punta, quedarse quieto (anillo) y empujar recto.
+function onbPushSeq(p){
+  const c=1,x=obColX(c),h=INNER_H+FRAME_PAD*2;
+  const d0=ONB.digits[c],top=tutBeadY(p.type==='h'?'h':'e',p.idx,d0);
+  const tipY=p.dir<0?top+BEAD_H*.78:top+BEAD_H*.22,endY=tipY+p.dir*TRAVEL;
+  const fromY=p.finger==='T'?h+90:-90;
+  const e=d0%5,moved=p.type==='h'?[obBeadEl(c,'h')]:p.dir<0?[...Array(p.idx-e+1)].map((_,k)=>obBeadEl(c,'e',e+k)):[...Array(e-p.idx)].map((_,k)=>obBeadEl(c,'e',p.idx+k));
+  const after=p.type==='h'?d0+(p.dir>0?5:-5):d0-e+(p.dir<0?p.idx+1:p.idx);
+  const zone={x:x-ZONE_HALF,y:p.dir<0?top+BEAD_H/2:top,width:ZONE_HALF*2,height:BEAD_H/2};
+  return[
+    [0,()=>{obFinger(p.finger,x+70,fromY,0,true)}],
+    [400,()=>{onbPhase(0);obCol(c);obAttr('obZone',zone);obShow('obZone',true);obFinger(p.finger,x,tipY,1500,true)}],
+    [1700,()=>{onbPhase(1);obGlow(moved,true);obRing(p.finger,1700)}],
+    [1900,()=>{onbPhase(2);obRing(p.finger,0);obShow('obZone',false);obArrow(x,tipY,endY);obFinger(p.finger,x,endY,1300,true);ONB.digits[c]=after;obRender(1300)}],
+    [1500,()=>{obGlow(moved,false);obShow('obArrow',false);onbPhase(3)}],
+    [1400,()=>{obFinger(p.finger,x+70,fromY,900,false);obCol(null)}]
+  ];
+}
+
+function onbPinchSeq(){
+  const c=1,x=obColX(c),h=INNER_H+FRAME_PAD*2;
+  const eTop=tutBeadY('e',0,0),hTop=tutBeadY('h',0,0);
+  const tY=eTop+BEAD_H*.78,iY=hTop+BEAD_H*.22;
+  return[
+    [0,()=>{obFinger('T',x+70,h+90,0,true);obFinger('I',x+70,-90,0,true)}],
+    [400,()=>{onbPhase(0);obCol(c);obFinger('T',x,tY,1500,true);obFinger('I',x,iY,1500,true)}],
+    [1700,()=>{onbPhase(1);obGlow([obBeadEl(c,'e',0),obBeadEl(c,'h')],true);obRing('T',1700);obRing('I',1700)}],
+    [1900,()=>{onbPhase(2);obRing('T',0);obRing('I',0);obFinger('T',x,tY-TRAVEL,1300,true);obFinger('I',x,iY+TRAVEL,1300,true);ONB.digits[c]=6;obRender(1300)}],
+    [1500,()=>{obGlow([obBeadEl(c,'e',0),obBeadEl(c,'h')],false);onbPhase(3)}],
+    [1400,()=>{obFinger('T',x+70,h+90,900,false);obFinger('I',x+70,-90,900,false);obCol(null)}]
+  ];
+}
+
+function onbSweepSeq(){
+  const y=FRAME_PAD+HEAVEN_H+BEAM_H/2,x0=obColX(0),x1=obColX(1)+20;
+  return[
+    [0,()=>{obFinger('T',x0-10,y+150,0,true);obFinger('I',x0+10,y-150,0,true)}],
+    [400,()=>{onbPhase(0);obCol(0);obFinger('T',x0-10,y+8,1500,true);obFinger('I',x0+10,y-8,1500,true)}],
+    [1700,()=>{onbPhase(1);obRing('T',1200);obRing('I',1200)}],
+    [1400,()=>{onbPhase(2);obRing('T',0);obRing('I',0);ONB.digits[0]=0;obRender(700);obFinger('T',x1-10,y+8,1800,true);obFinger('I',x1+10,y-8,1800,true)}],
+    [900,()=>{obCol(1);ONB.digits[1]=0;obRender(700)}],
+    [1600,()=>{onbPhase(3)}],
+    [1300,()=>{obFinger('T',x1,y+150,900,false);obFinger('I',x1,y-150,900,false);obCol(null)}]
+  ];
+}
+
+function onbColumnSeq(){
+  const yE=tutBeadY('e',1,0)+BEAD_H*.8,yH=tutBeadY('h',0,0)+BEAD_H*.2;
+  return[
+    [0,()=>{obFinger('T',obColX(1),yE+160,0,true);obFinger('I',obColX(0),-90,0,true)}],
+    [400,()=>{onbPhase(0);obFinger('T',obColX(1),yE,1400,true);obFinger('I',obColX(0),yH,1400,true)}],
+    [1600,()=>{obCol(0)}],
+    [2200,()=>{onbPhase(1);obFinger('I',obColX(0)-40,-80,1400,true)}],
+    [1500,()=>{obCol(1)}],
+    [2200,()=>{onbPhase(2);obFinger('I',obColX(1),yH,1400,true)}],
+    [2600,()=>{obFinger('T',obColX(1),yE+160,900,false);obFinger('I',obColX(1),-90,900,false);obCol(null)}]
+  ];
+}
+
+function onbHandSeq(){
+  const y=tutBeadY('e',1,0)+20;
+  return[
+    [0,()=>{onbPhase(0);obFinger('T',obColX(0)+10,y+200,0,false);obFinger('I',obColX(1)-10,y+120,0,false)}],
+    [500,()=>{obFinger('T',obColX(0)+10,y+60,1400,true);obFinger('I',obColX(1)-10,y-30,1400,true)}],
+    [1800,()=>{onbPhase(1);obRing('T',1400);obRing('I',1400)}],
+    [1700,()=>{onbPhase(2);obRing('T',0);obRing('I',0)}],
+    [2200,()=>{obFinger('T',obColX(0)+10,y+200,900,false);obFinger('I',obColX(1)-10,y+120,900,false)}]
+  ];
+}
+
+// ---- Fase de practica: el estudiante lo hace y el juego verifica ----
+function onbTryIt(){
+  if(!ONB.on)return;
+  ONB.run++;ONB.timers.forEach(clearTimeout);ONB.timers=[];
+  ONB.phase='try';ONB.since=0;ONB.lastDecision=diagDecision;
+  onbEl('onb').classList.add('try');
+  onbEl('onbFeedback').textContent='';onbEl('onbFeedback').className='';
+  onbReset();
+  showIdle('Tu turno');
+}
+
+function onbReset(){
+  clearTimeout(ONB.resetTimer);
+  resetSlots();
+  setValue(onbStep().start);
+}
+
+function onbFeedback(text,ok){
+  const f=onbEl('onbFeedback');
+  f.textContent=text;f.className=ok?'ok':'';
+}
+
+const ONB_REASONS={
+  'dirección incorrecta':'Empuja hacia el otro lado.',
+  'recorrido corto':'Empuja un poco más largo.',
+  'movimiento poco definido':'Empuja en línea recta, sin zigzag.',
+  'muy lento':'Empuja con más decisión: fue muy lento.',
+  'espera entre acciones':'Espera un momento entre un movimiento y otro.',
+  'el pulgar solo baja junto con el índice':'El pulgar solo sube cuentas. Para bajar, usa el índice.',
+  'empate':'Los dos dedos se movieron igual: mueve solo el que toca.',
+  'esperando al otro dedo':'Mueve los dos dedos a la vez.'
+};
+
+// Se llama en cada cuadro del detector (con o sin mano) durante la fase de practica.
+function onbFrame(hasHand){
+  if(!ONB.on||ONB.phase!=='try')return;
+  const st=onbStep(),now=Date.now();
+  if(diagDecision!==ONB.lastDecision){
+    ONB.lastDecision=diagDecision;
+    const m=/^Rechazado: (.+)$/.exec(diagDecision);
+    if(m&&ONB_REASONS[m[1]])onbFeedback(ONB_REASONS[m[1]],false);
+  }
+  if(st.check==='hand'){
+    if(!hasHand){ONB.since=0;return}
+    if(!ONB.since)ONB.since=now;
+    if(now-ONB.since>=ONB_HAND_MS)onbPass('¡Te veo! Así está bien.');
+  }else if(st.check==='units'){
+    if(activeCol!==COLS-1){ONB.since=0;return}
+    if(!ONB.since)ONB.since=now;
+    if(now-ONB.since>=ONB_COL_MS)onbPass('¡Eso! El marco amarillo está en las unidades.');
+  }
+}
+
+// Llamada desde applyPush y el barrido: comprueba si el movimiento es el que pide el paso.
+function onbAction(kind,fire){
+  if(!ONB.on||ONB.phase!=='try')return;
+  const st=onbStep(),has=(f,t,d)=>!!fire&&fire.some(s=>s.finger===f&&s.type===t&&s.dir===d);
+  let ok=false;
+  if(st.check==='thumbUp')ok=kind==='push'&&has('thumb','earth',-1);
+  else if(st.check==='indexDown')ok=kind==='push'&&has('index','earth',1);
+  else if(st.check==='heavenDown')ok=kind==='push'&&has('index','heaven',1);
+  else if(st.check==='heavenUp')ok=kind==='push'&&has('index','heaven',-1);
+  else if(st.check==='pinch')ok=kind==='push'&&fire.length===2&&has('thumb','earth',-1)&&has('index','heaven',1);
+  else if(st.check==='sweep'){if(kind!=='sweep')return;ok=getValue()===0;if(!ok)return}
+  else return;
+  if(ok){onbPass('¡Muy bien! El juego registró tu movimiento.');return}
+  onbFeedback('Ese no es el movimiento pedido. Mira la tarea e inténtalo otra vez.',false);
+  clearTimeout(ONB.resetTimer);
+  ONB.resetTimer=setTimeout(()=>{if(ONB.on&&ONB.phase==='try')onbReset()},ONB_RESET_MS);
+}
+
+function onbPass(text){
+  ONB.phase='ok';
+  onbFeedback(text,true);
+  sfx.win();cheerMascot();
+  clearTimeout(ONB.resetTimer);
+  ONB.timers.push(setTimeout(()=>{if(ONB.on&&ONB.phase==='ok')onbNext()},ONB_OK_MS));
+}
+
+function onbNext(){
+  if(!ONB.on)return;
+  if(ONB.i<onbSteps().length-1){ONB.i++;onbShowDemo();return}
+  onbEnd();
+}
+
+// Pantalla final: listo para la carrera.
+function onbEnd(){
+  ONB.phase='end';ONB.run++;
+  ONB.timers.forEach(clearTimeout);ONB.timers=[];
+  const o=onbEl('onb');o.classList.remove('try');o.classList.add('end');
+  onbEl('onbStepNo').textContent='Tutorial completado';
+  onbEl('onbTitle').textContent='¡Ya sabes mover las cuentas!';
+  onbEl('onbText').textContent=ONB.from==='career'?'Ahora empieza tu carrera. Cada fórmula nueva trae su propia animación.':'Puedes volver a verlo cuando quieras desde Práctica libre.';
+  onbEl('onbGo').textContent=ONB.from==='career'?'▶ Empezar carrera':'◀ Volver al menú';
+  markOnboarded();
+  sfx.fanfare();
+}
+
+function markOnboarded(){
+  if(!user||user.onboarded)return;
+  user.onboarded=true;
+  saveStore();
+}
+
+function onbFinish(){
+  const from=ONB.from;
+  markOnboarded();
+  onbStop();
+  if(from!=='career'||!gameOn){leaveGame();return}
+  setColumns(SEL.digits+1);scaleSoroban();
+  startCareer();
+}
 // ---------- Inicio ----------
 function on(id,ev,fn){document.getElementById(id).addEventListener(ev,fn)}
 
@@ -4148,6 +4624,7 @@ on('skinNext','click',()=>cycleSkin(1));
 // Practica libre: abaco libre, ejercicios a eleccion y reto de la profe
 on('practiceBack','click',showMenu);
 on('freeBtn','click',()=>enterGame('free'));
+on('tutorialBtn','click',()=>enterGame('tutorial'));
 on('drillBtn','click',()=>enterGame('practice'));
 on('retoBtn','click',()=>openRetoScreen());
 on('retoBack','click',()=>showScreen('practiceScreen'));
@@ -4204,6 +4681,11 @@ on('menuBtn','click',leaveGame);
 on('hintCard','click',flipHint);
 on('howBtn','click',()=>{const k=EX.cur&&EX.cur.key!=='D'?EX.cur.key:EX.key;if(k)openTutorial(k)});
 on('tutOk','click',closeTutorial);
+on('onbTry','click',onbTryIt);
+on('onbReplay','click',onbShowDemo);
+on('onbSkipStep','click',onbNext);
+on('onbExit','click',()=>{markOnboarded();onbFinish()});
+on('onbGo','click',onbFinish);
 on('tutReplay','click',()=>{if(TUT.open)runTutorial()});
 on('errorBtn','click',()=>{document.getElementById('error').style.display='none';if(gameOn)leaveGame()});
 
