@@ -836,7 +836,7 @@ html,body{font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif}
   <div id="holdBar"><div id="holdFill"></div></div>
 
   <div id="guide">
-    <div class="guide-item">El dedo de la <b>izquierda</b> elige la columna</div>
+    <div class="guide-item"><b>Pulgar o índice</b> marcan su columna</div>
     <div class="guide-item"><b>Pulgar</b> sube y suma</div>
     <div class="guide-item"><b>Índice</b> baja y resta</div>
     <div class="guide-item">Detén el dedo y empuja <b>desde la punta</b></div>
@@ -1274,14 +1274,14 @@ function fingerCol(pos){return pos.y<sorobanTop||pos.y>sorobanBottom?-1:getColFr
 // Un dedo empuja cuando ya confirmo su gesto y salio de la zona de reposo hacia el lado en que mueve su cuenta.
 function isPushing(s,pos,bs,now){return isConfirmed(s,now)&&(pos[s.finger].y-s.pos.y)*s.dir>TUNE.tolerance*bs.y}
 
-// Columna de trabajo: SIEMPRE la del dedo mas a la izquierda que esta sobre el tablero (regla de la profesora,
-// 2026-11-27). El otro dedo solo cuenta si esta en esa misma columna; en otra columna no hace nada, aunque
-// este sobre una cuenta o empujando. Un dedo con su gesto ya confirmado sigue contando por su columna aunque
-// salga del tablero por arriba o por abajo al empujar. Sin dedos sobre el tablero devuelve -1.
-function pickLeadCol(pos,now){
-  const colOf=f=>isConfirmed(slots[f],now)?getColFromScreenX(pos[f].x):fingerCol(pos[f]);
-  const on=[colOf('thumb'),colOf('index')].filter(c=>c>=0);
-  return on.length?Math.min(...on):-1;
+// Columna de trabajo (pedido de la profesora, 2026-12-02): la registra el pulgar O el indice, el que este sobre
+// una cuenta que pueda mover (cada dedo tiene su gesto en la columna de su cuenta). Un dedo que no esta sobre
+// una cuenta movible no elige columna ni bloquea al otro. Con un gesto en cada columna y ninguno empujando se
+// marca la de mas a la izquierda, pero cualquiera de los dos puede empujar: manda el que empuja. Si empujan los
+// dos a la vez en columnas distintas, gana el de mas a la izquierda.
+function pickLeadCol(on,pos,bs,now){
+  const pushing=on.filter(s=>isPushing(s,pos,bs,now));
+  return Math.min(...(pushing.length?pushing:on).map(s=>s.col));
 }
 
 // El trayecto solo cuenta al salir de la zona de reposo, para que el temblor no parezca zigzag.
@@ -1293,16 +1293,17 @@ function trackPath(s,pos,bs,now){
 }
 
 // Mientras el dedo se desplaza la espera se reinicia; el gesto queda anclado donde se detuvo.
-// Solo hay gesto en la columna de trabajo (lead). Ya confirmado sobrevive si el dedo sale del tablero por
-// arriba o por abajo, pero no si cambia de columna ni si otro dedo pasa a estar mas a la izquierda.
-function updateSlot(finger,pos,lead,bs,now){
+// Cada dedo tiene su gesto en la columna de su cuenta. Ya confirmado sobrevive si el dedo sale del tablero por
+// arriba o por abajo, pero no si cambia de columna.
+function updateSlot(finger,pos,bs,now){
   const s=slots[finger];
   if(isConfirmed(s,now)){
-    if(s.col===lead&&getColFromScreenX(pos.x)===s.col)trackPath(s,pos,bs,now);
+    if(getColFromScreenX(pos.x)===s.col)trackPath(s,pos,bs,now);
     else slots[finger]=null;
     return;
   }
-  const t=fingerCol(pos)===lead?findPushableBead(finger,pos,lead,bs):null;
+  const col=fingerCol(pos);
+  const t=col>=0?findPushableBead(finger,pos,col,bs):null;
   if(!t){slots[finger]=null;return}
   const still=s&&s.type===t.type&&s.idx===t.idx&&Math.hypot(pos.x-s.pos.x,pos.y-s.pos.y)<=TUNE.tolerance*bs.y;
   if(still)return;
@@ -1426,13 +1427,14 @@ function beadsToMove(s){
   return s.dir<0?k.earth.slice(earth,s.idx+1):k.earth.slice(s.idx,earth);
 }
 
-function showGesture(active,lead,bs,now){
+// Brillan las cuentas de los dos dedos (cada uno puede empujar la suya); el marco va en la columna de trabajo.
+function showGesture(active,lead,bs,now,all){
   const longest=active.reduce((a,b)=>a.start<=b.start?a:b);
   const ready=isConfirmed(longest,now);
   setActiveCol(lead);
   showHold(Math.min(1,(now-longest.start)/TUNE.hold));
   showColIndicator(lead,ready,bs);
-  setTouchedBeads(active.flatMap(beadsToMove));
+  setTouchedBeads((all||active).flatMap(beadsToMove));
   if(ready)setGestureLabel('hold',active.map(moveText).join(' · '));
   else setGestureLabel('hold',active.map(actionText).join(' · ')+' — mantén');
 }
@@ -1484,31 +1486,34 @@ function processInteraction(){
 
   if(handleSweep(pos.thumb,pos.index,bs,now))return;
 
-  // La columna la marca el dedo mas a la izquierda; el otro solo participa si esta en la misma columna.
-  const lead=pickLeadCol(pos,now);
-  if(lead<0){closeAttempt();offTipSince=0;resetSlots();setMascot('awake');showIdle('Esperando...');return}
   // Primero el indice: pushDir() solo deja bajar al pulgar si el indice esta en la cuenta superior de su columna.
-  updateSlot('index',pos.index,lead,bs,now);
-  updateSlot('thumb',pos.thumb,lead,bs,now);
-  const active=[slots.thumb,slots.index].filter(Boolean);
-  if(!active.length){
+  updateSlot('index',pos.index,bs,now);
+  updateSlot('thumb',pos.thumb,bs,now);
+  const on=[slots.thumb,slots.index].filter(Boolean);
+  if(!on.length){
+    const over=[fingerCol(pos.thumb),fingerCol(pos.index)].filter(c=>c>=0);
+    if(!over.length){closeAttempt();offTipSince=0;resetSlots();setMascot('awake');showIdle('Esperando...');return}
     closeAttempt();
     if(!offTipSince)offTipSince=now;
     if(now-offTipSince>=OFF_TIP_HINT){offTipSince=0;hintMascot('Empuja desde la punta')}
     setMascot('awake');
-    setActiveCol(lead);setTouchedBeads([]);
+    // Ningun dedo esta en una cuenta: se marca su columna si hay uno solo sobre el tablero o los dos en la misma.
+    const col=over.length===1||over[0]===over[1]?over[0]:null;
+    setActiveCol(col);setTouchedBeads([]);
     holdBar.style.display='none';
-    showColIndicator(lead,false,bs);
+    if(col===null)hideColIndicator();else showColIndicator(col,false,bs);
     setGestureLabel('idle','Busca la punta de la cuenta');
     return;
   }
 
   offTipSince=0;
+  const lead=pickLeadCol(on,pos,bs,now);
+  const active=on.filter(s=>s.col===lead);
   const{fire,reason}=decidePush(active,pos,bs,now);
   if(fire.length){applyPush(fire,now);resetSlots();showIdle('Esperando...');return}
   if(reason){diagDecision='Rechazado: '+reason;pendingReason=reason}
   setMascot('focus');
-  showGesture(active,lead,bs,now);
+  showGesture(active,lead,bs,now,on);
 }
 
 function describeFinger(finger,pos,lead,now){
@@ -1518,8 +1523,7 @@ function describeFinger(finger,pos,lead,now){
     return(s.type==='heaven'?'cuenta superior':'cuenta inferior '+(s.idx+1))+', col '+(COLS-s.col)+
       '\n  espera '+Math.min(TUNE.hold,now-s.start)+'/'+TUNE.hold+' ms, avance '+Math.round(m.net)+' px, rectitud '+m.straight.toFixed(2)+', velocidad '+Math.round(m.speed)+' px/s';
   }
-  if(col<0)return'fuera del tablero';
-  return col===lead?'fuera de la punta':'sin efecto: manda el dedo de la izquierda';
+  return col<0?'fuera del tablero':'fuera de la punta';
 }
 
 function renderDiag(){
@@ -1978,14 +1982,13 @@ function keyParts(key){const m=/^(BFSF|SF|BF)([+-])(\d)$/.exec(key);return{kind:
 function keyFormula(key){const p=keyParts(key);return formulaOf(p.kind,p.op,p.k)}
 function keyLabel(key){const p=keyParts(key);return(p.op==='+'?'+':MINUS)+p.k}
 
-// Todas las formulas en el orden de los ciclos (pedido de la profesora, 2026-11-27): SF+ y SF− de 4 a 1,
-// BF+ y BF− de 9 a 1, y Mixed+ y Mixed− de 9 a 6.
+// Todas las formulas en el orden de los ciclos (pedido de la profesora, 2026-12-02): por metodo, de mayor a
+// menor e intercalando suma y resta de cada numero: SF +4 −4 +3 −3 +2 −2 +1 −1, BF +9 −9 … +1 −1 y
+// Mixed +9 −9 … +6 −6.
 const ALL_KEYS=(()=>{
   const out=[];
-  for(const[kind,op]of[['SF','+'],['SF','-'],['BF','+'],['BF','-'],['BFSF','+'],['BFSF','-']]){
-    const ks=kind==='SF'?[4,3,2,1]:kind==='BF'?[9,8,7,6,5,4,3,2,1]:[9,8,7,6];
-    for(const k of ks)out.push(kind+op+k);
-  }
+  for(const[kind,ks]of[['SF',[4,3,2,1]],['BF',[9,8,7,6,5,4,3,2,1]],['BFSF',[9,8,7,6]]])
+    for(const k of ks)for(const op of['+','-'])out.push(kind+op+k);
   return out;
 })();
 const methodKeys=m=>ALL_KEYS.filter(k=>keyParts(k).kind===m);
@@ -3568,11 +3571,18 @@ function onKey(e){
 // Hay un progreso por seleccion (cifras y formulas marcadas), asi cambiar de opciones no borra el anterior.
 const CAREER_MAX=12,HIST_MAX=30;
 
-function careerSig(){return SEL.digits+':'+SEL.keys.join(',')}
+// La firma no depende del orden de las formulas (ordenadas alfabeticamente): si cambia el orden de los ciclos,
+// el progreso guardado se sigue encontrando.
+function normSig(sig){const[d,ks]=String(sig).split(':');return d+':'+(ks||'').split(',').filter(Boolean).sort().join(',')}
+function careerSig(){return normSig(SEL.digits+':'+SEL.keys.join(','))}
 
+// Busca el progreso de la seleccion actual, tambien si se guardo con una firma de otra version.
 function careerOf(){
   if(!user||!user.career)return null;
-  return user.career[careerSig()]||null;
+  const sig=careerSig();
+  if(user.career[sig])return user.career[sig];
+  const old=Object.keys(user.career).find(k=>normSig(k)===sig);
+  return old?user.career[old]:null;
 }
 
 // Ejercicio guardado -> ejercicio completo (se recalculan resultado y formulas, no se confia en lo guardado).
@@ -3587,7 +3597,9 @@ function rehydrateEx(e){
 function saveCareer(){
   if(!user||!EX.on||EX.mode!=='career'||!EX.list.length)return;
   const career=user.career=user.career||{};
-  career[careerSig()]={ki:EX.ki,cycleNo:EX.cycleNo,idx:EX.idx,list:EX.list.map(e=>({a:e.a,b:e.b,op:e.op,key:e.key})),seen:[...EX.seen],at:Date.now()};
+  const sig=careerSig();
+  for(const k of Object.keys(career))if(k!==sig&&normSig(k)===sig)delete career[k];
+  career[sig]={ki:EX.ki,key:EX.key,cycleNo:EX.cycleNo,idx:EX.idx,list:EX.list.map(e=>({a:e.a,b:e.b,op:e.op,key:e.key})),seen:[...EX.seen],at:Date.now()};
   const sigs=Object.keys(career).sort((x,y)=>career[y].at-career[x].at);
   for(const s of sigs.slice(CAREER_MAX))delete career[s];
   saveStore();
@@ -3613,7 +3625,9 @@ function startCareer(){
   const p=careerOf(),list=p&&Array.isArray(p.list)?p.list.map(rehydrateEx):null;
   if(!list||!list.length||list.some(e=>!e)){startExercises();return}
   EX.on=true;EX.keys=ALL_KEYS.filter(k=>SEL.keys.includes(k));
-  EX.ki=Math.max(0,Math.floor(p.ki)||0);EX.cycleNo=Math.max(0,Math.floor(p.cycleNo)||0);
+  // La formula del ciclo se recupera por su nombre (si el orden de las formulas cambio, sigue siendo la misma).
+  const at=EX.keys.indexOf(p.key);
+  EX.ki=at>=0?at:Math.max(0,Math.floor(p.ki)||0);EX.cycleNo=Math.max(0,Math.floor(p.cycleNo)||0);
   EX.seen=new Set((p.seen||[]).filter(k=>ALL_KEYS.includes(k)));
   EX.key=EX.keys[EX.ki%EX.keys.length];
   EX.list=list;EX.idx=Math.min(Math.max(0,Math.floor(p.idx)||0),list.length-1);
@@ -4221,7 +4235,7 @@ function onbPushReqs(where,dirWord){
     'Quieto unos '+onbSecs()+' s, hasta que la cuenta brille',
     'Empuja hacia '+dirWord+' al menos '+TUNE.travel+' px, en línea recta',
     'Con decisión: al menos '+TUNE.speed+' px por segundo',
-    'La columna la marca el dedo que está más a la izquierda sobre el ábaco'];
+    'La columna es la del dedo que está en la cuenta (pulgar o índice)'];
 }
 
 // Pasos: start es el valor inicial del soroban de 2 columnas; check es lo que se verifica.
@@ -4232,11 +4246,11 @@ function onbSteps(){
       phases:['Pon una mano frente a la cámara','Que se vean el pulgar y el índice','Verás los dos puntos sobre tus dedos'],
       reqs:['Buena luz y la mano a unos 40–60 cm de la cámara','Una sola mano, con la palma hacia la cámara'],
       task:'Muestra tu mano a la cámara y déjala quieta un momento.'},
-    {title:'El dedo de la izquierda elige la columna',start:0,check:'units',demo:'column',
-      text:'La columna en la que trabajas la marca el dedo que está más a la izquierda sobre el ábaco.',
-      phases:['Con un dedo en cada columna, manda el de la izquierda','Si ese dedo sale del ábaco, manda el otro','Con los dos en la misma columna, cuentan los dos'],
-      reqs:['El marco amarillo muestra la columna elegida','Un dedo en otra columna a la derecha no mueve nada'],
-      task:'Pon un dedo sobre las UNIDADES (la columna de la derecha), con el otro fuera del ábaco o en esa misma columna.'},
+    {title:'Pulgar o índice: eligen su columna',start:0,check:'units',demo:'column',
+      text:'La columna se registra con el pulgar o con el índice: es la del dedo que está sobre una cuenta que puede mover.',
+      phases:['Pon un dedo sobre una cuenta: su columna se marca en amarillo','Un dedo que no está sobre una cuenta no cuenta','Con un dedo en cada columna, empuja el que quieras: se mueve esa columna'],
+      reqs:['El marco amarillo muestra la columna registrada','Si los dos dedos empujan a la vez en columnas distintas, gana el de la izquierda'],
+      task:'Pon el pulgar o el índice sobre una cuenta de las UNIDADES (la columna de la derecha).'},
     {title:'Sumar con el pulgar',start:0,check:'thumbUp',demo:{finger:'T',type:'e',idx:0,dir:-1},
       text:'El pulgar solo sube cuentas inferiores: sirve para sumar.',
       phases:['Lleva el pulgar a la mitad de ABAJO de la cuenta','Quédate quieto hasta que la cuenta brille','Empuja hacia ARRIBA, recto y decidido'],
@@ -4458,16 +4472,20 @@ function onbSweepSeq(){
   ];
 }
 
+// Pulgar en una cuenta de las unidades: se marca esa columna. El indice sin cuenta no cuenta; ya en una cuenta
+// de las decenas, cualquiera de los dos puede empujar y se mueve la columna del que empuja.
 function onbColumnSeq(){
-  const yE=tutBeadY('e',1,0)+BEAD_H*.8,yH=tutBeadY('h',0,0)+BEAD_H*.2;
+  const yE=tutBeadY('e',0,0)+BEAD_H*.78,yH=tutBeadY('h',0,0)+BEAD_H*.22,h=INNER_H+FRAME_PAD*2;
   return[
-    [0,()=>{obFinger('T',obColX(1),yE+160,0,true);obFinger('I',obColX(0),-90,0,true)}],
-    [400,()=>{onbPhase(0);obFinger('T',obColX(1),yE,1400,true);obFinger('I',obColX(0),yH,1400,true)}],
-    [1600,()=>{obCol(0)}],
-    [2200,()=>{onbPhase(1);obFinger('I',obColX(0)-40,-80,1400,true)}],
-    [1500,()=>{obCol(1)}],
-    [2200,()=>{onbPhase(2);obFinger('I',obColX(1),yH,1400,true)}],
-    [2600,()=>{obFinger('T',obColX(1),yE+160,900,false);obFinger('I',obColX(1),-90,900,false);obCol(null)}]
+    [0,()=>{obFinger('T',obColX(1)+70,h+90,0,true);obFinger('I',obColX(0)-60,-120,0,true)}],
+    [400,()=>{onbPhase(0);obFinger('T',obColX(1),yE,1400,true)}],
+    [1500,()=>{obCol(1);obGlow([obBeadEl(1,'e',0)],true)}],
+    [1600,()=>{onbPhase(1);obFinger('I',obColX(0),-40,1400,true)}],
+    [2000,()=>{onbPhase(2);obFinger('I',obColX(0),yH,1300,true)}],
+    [1400,()=>{obGlow([obBeadEl(0,'h')],true)}],
+    [1500,()=>{obCol(1);obShow('obArrow',false);obArrow(obColX(1),yE,yE-TRAVEL);obFinger('T',obColX(1),yE-TRAVEL,1300,true);ONB.digits[1]=1;obRender(1300)}],
+    [1500,()=>{obGlow([obBeadEl(1,'e',0),obBeadEl(0,'h')],false);obShow('obArrow',false)}],
+    [1300,()=>{obFinger('T',obColX(1)+70,h+90,900,false);obFinger('I',obColX(0)-60,-120,900,false);obCol(null)}]
   ];
 }
 
@@ -4529,7 +4547,8 @@ function onbFrame(hasHand){
     if(!ONB.since)ONB.since=now;
     if(now-ONB.since>=ONB_HAND_MS)onbPass('¡Te veo! Así está bien.');
   }else if(st.check==='units'){
-    if(activeCol!==COLS-1){ONB.since=0;return}
+    const u=COLS-1,onUnits=activeCol===u||[slots.thumb,slots.index].some(s=>s&&s.col===u);
+    if(!onUnits){ONB.since=0;return}
     if(!ONB.since)ONB.since=now;
     if(now-ONB.since>=ONB_COL_MS)onbPass('¡Eso! El marco amarillo está en las unidades.');
   }
